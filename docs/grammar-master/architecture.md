@@ -17,7 +17,7 @@ migration steps live in `plan.md`; the API surfaces live in `contracts.md`.
 | TS parser runtime | `antlr4ng` ^3.0.16 | Existing pipeline; unchanged |
 | Kotlin parser generation | ANTLR Gradle plugin (built-in, Java target) | NEW in modeler — reads same `.g4` directly, no vendoring |
 | Kotlin parser runtime | `org.antlr:antlr4-runtime:4.13.2` | Pinned to match ai-platform's existing version to avoid classpath conflicts |
-| Kotlin build | Gradle (wrapper-pinned), Kotlin 2.3.0, JVM toolchain 21 | Matches ai-platform's stack |
+| Kotlin build | Gradle 9.5 (wrapper-pinned), Kotlin 2.3.0, JVM toolchain 21 | Matches ai-platform's stack |
 | Kotlin tests | Kotest 6.1.2 (StringSpec) + Mockk 1.14.9 | Matches ai-platform's stack |
 | Lint | ktlint 14.0.1 (Gradle plugin) | Matches ai-platform's stack; generated sources excluded |
 | Publishing | `maven-publish` Gradle plugin → GitHub Packages | Same auth model as ai-platform's `cz.dfpartner:*` |

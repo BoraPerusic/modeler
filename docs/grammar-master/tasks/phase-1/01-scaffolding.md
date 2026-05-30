@@ -16,16 +16,21 @@
 
 **Tasks** (check each immediately after completion):
 
-- [ ] **1.1.1 — Initialise Gradle wrapper.** From modeler repo root, run
-      `gradle wrapper --gradle-version 8.10 --distribution-type bin` (requires
+- [x] **1.1.1 — Initialise Gradle wrapper.** From modeler repo root, run
+      `gradle wrapper --gradle-version 9.5 --distribution-type bin` (requires
       a system Gradle to bootstrap; if unavailable, copy the four wrapper
       files — `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`,
       `gradle/wrapper/gradle-wrapper.properties` — from ai-platform). Commit
       these four files plus `.gitignore` entries for `.gradle/`, `build/`,
-      `**/build/`.
+      `**/build/`. **Note:** Gradle 9.x requires a `settings.gradle.kts` to
+      exist before the `wrapper` task runs — bootstrap with a one-line
+      `rootProject.name = "modeler-kotlin"` settings file first, then generate
+      the wrapper. The pin resolves to the 9.5 line (`gradle-9.5.1-bin.zip`).
 
-- [ ] **1.1.2 — Create `gradle/libs.versions.toml`** mirroring ai-platform's
-      relevant entries. Required content:
+- [x] **1.1.2 — Create `gradle/libs.versions.toml`** mirroring ai-platform's
+      relevant entries (versions copied 1:1 from ai-platform's catalog;
+      `kotlinx-ser = "1.10.0"` and the `kotlin-serialization` plugin added for
+      the conformance dumper in stage 1.6). Required content:
       ```toml
       [versions]
       kotlin = "2.3.0"
@@ -34,11 +39,13 @@
       antlr-runtime = "4.13.2"
       slf4j = "2.0.17"
       ktlint = "14.0.1"
+      kotlinx-ser = "1.10.0"
 
       [libraries]
       antlr-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr-runtime" }
       antlr-tool    = { module = "org.antlr:antlr4",          version.ref = "antlr-runtime" }
       slf4j-api     = { module = "org.slf4j:slf4j-api",       version.ref = "slf4j" }
+      kotlinx-ser-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-ser" }
       kotest-runner = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
       kotest-assertions = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
       kotest-property   = { module = "io.kotest:kotest-property",        version.ref = "kotest" }
@@ -49,10 +56,11 @@
 
       [plugins]
       kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+      kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
       ktlint     = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }
       ```
 
-- [ ] **1.1.3 — Create root `settings.gradle.kts`.** Content:
+- [x] **1.1.3 — Create root `settings.gradle.kts`.** Content:
       ```kotlin
       rootProject.name = "modeler-kotlin"
       pluginManagement {
@@ -70,7 +78,7 @@
       include(":packages:kotlin:ttr-writer")
       ```
 
-- [ ] **1.1.4 — Create root `build.gradle.kts`** with default repos and a
+- [x] **1.1.4 — Create root `build.gradle.kts`** with default repos and a
       common configuration block for the Kotlin subprojects (JVM toolchain 21,
       java-library defaults, group `org.tatrman`, version from
       `-Pversion=<x.y.z>` or fallback `0.0.1-LOCAL`). Keep it small — most
@@ -82,7 +90,7 @@
       }
       ```
 
-- [ ] **1.1.5 — Create `packages/kotlin/ttr-parser/build.gradle.kts`.** Based
+- [x] **1.1.5 — Create `packages/kotlin/ttr-parser/build.gradle.kts`.** Based
       on ai-platform's existing file with these explicit differences:
       - **Remove** `api(project(":shared:proto"))` (stale dep — no Kotlin
         source imports proto in ai-platform's current code).
@@ -102,9 +110,16 @@
         val canonicalGrammar = file("../../grammar/src/TTR.g4")
 
         sourceSets["main"].antlr.setSrcDirs(listOf(canonicalGrammar.parentFile))
+
+        val generatedPackage = "org.tatrman.ttr.parser.generated"
         tasks.named<org.gradle.api.plugins.antlr.AntlrTask>("generateGrammarSource") {
             source = fileTree(canonicalGrammar.parentFile) { include("TTR.g4") }
-            arguments = arguments + listOf("-visitor", "-long-messages", "-package", "org.tatrman.ttr.parser.generated")
+            arguments = arguments + listOf("-visitor", "-long-messages", "-package", generatedPackage)
+            // The ANTLR plugin emits flat into main/ unless the .g4 sits under a
+            // matching path. We reject that source-folder convention, so nest the
+            // output dir to the -package path to match the documented layout.
+            outputDirectory = layout.buildDirectory
+                .dir("generated-src/antlr/main/${generatedPackage.replace('.', '/')}").get().asFile
         }
 
         dependencies {
@@ -120,10 +135,10 @@
         ktlint { filter { exclude("**/generated/**"); exclude { it.file.path.contains("/generated-src/antlr/") } } }
         ```
 
-- [ ] **1.1.6 — Create `packages/kotlin/ttr-writer/build.gradle.kts`.** Same
+- [x] **1.1.6 — Create `packages/kotlin/ttr-writer/build.gradle.kts`.** Same
       plugins (no `antlr`), depends on `api(project(":packages:kotlin:ttr-parser"))`.
 
-- [ ] **1.1.7 — Verify the empty build works.** Create placeholder file
+- [x] **1.1.7 — Verify the empty build works.** Create placeholder file
       `packages/kotlin/ttr-parser/src/main/kotlin/org/tatrman/ttr/parser/Placeholder.kt`
       with `package org.tatrman.ttr.parser`. Run
       `./gradlew :packages:kotlin:ttr-parser:compileKotlin`. **Expected:** ANTLR
@@ -131,7 +146,7 @@
       `packages/kotlin/ttr-parser/build/generated-src/antlr/main/org/tatrman/ttr/parser/generated/`,
       Kotlin compile succeeds.
 
-- [ ] **1.1.8 — Add `.gitignore`** entries (or extend existing): `.gradle/`,
+- [x] **1.1.8 — Add `.gitignore`** entries (or extend existing): `.gradle/`,
       `build/`, `**/build/`, `**/.gradle/`. Commit.
 
 **Verification commands:**

@@ -7,3 +7,9 @@ generated/
 /*.ttrl
 .modeler/
 packages/grammar/scripts/extract-property-map.js
+
+# Gradle (Kotlin build — coexists with pnpm)
+.gradle/
+build/
+**/build/
+**/.gradle/
