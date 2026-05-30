@@ -39,6 +39,7 @@ dependencies {
 
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.mockk)
+    testImplementation(libs.kotlin.reflect)
 }
 
 tasks.named("compileKotlin") { dependsOn("generateGrammarSource") }

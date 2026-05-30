@@ -15,6 +15,7 @@ ktlint = "14.0.1"
 kotlinx-ser = "1.10.0"
 
 [libraries]
+kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect", version.ref = "kotlin" }
 antlr-runtime = { module = "org.antlr:antlr4-runtime", version.ref = "antlr-runtime" }
 antlr-tool    = { module = "org.antlr:antlr4",          version.ref = "antlr-runtime" }
 slf4j-api     = { module = "org.slf4j:slf4j-api",       version.ref = "slf4j" }
