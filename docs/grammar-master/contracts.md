@@ -330,8 +330,11 @@ Guarantees:
   whose `definitions` are structurally equal to `r.definitions` (modulo
   `SourceLocation` which is regenerated). Tested by a round-trip Kotest
   spec.
-- Stable property ordering (alphabetical within each block) so output is
-  diff-stable.
+- Stable, deterministic property ordering so output is diff-stable. **Note
+  (Phase 1):** the implemented renderer uses a fixed hand-coded order per block
+  (not strict alphabetical) — deterministic, hence diff-stable. Strict
+  alphabetical-within-block is a possible future tightening (see
+  `tasks/phase-1/05-ttr-writer.md` deviations).
 - Triple-string output for any `description` or content containing a
   newline; single-line strings stay single-line.
 

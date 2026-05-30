@@ -108,6 +108,12 @@ flowchart LR
   `src/main/antlr/shared/ttr/parser/generated/TTR.g4` mirror-path, modeler
   points the ANTLR plugin's `source` files property directly at the canonical
   file. There is no copy step.
+- **Generated `.java` files land FLAT** in `build/generated-src/antlr/main/`
+  (not nested under the package path) — but they declare
+  `package org.tatrman.ttr.parser.generated`, so they compile correctly. Do NOT
+  override the ANTLR task's `outputDirectory` to nest them: on a clean rebuild
+  ANTLR regenerates flat while the nested copy lingers, causing duplicate-class
+  compile errors. The flat layout is cosmetic and harmless.
 - **ktlint** excludes `**/generated/**` and any `/generated-src/antlr/` path.
 
 ## Publishing pipeline

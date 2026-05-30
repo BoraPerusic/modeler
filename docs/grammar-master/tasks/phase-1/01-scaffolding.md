@@ -115,11 +115,11 @@
         tasks.named<org.gradle.api.plugins.antlr.AntlrTask>("generateGrammarSource") {
             source = fileTree(canonicalGrammar.parentFile) { include("TTR.g4") }
             arguments = arguments + listOf("-visitor", "-long-messages", "-package", generatedPackage)
-            // The ANTLR plugin emits flat into main/ unless the .g4 sits under a
-            // matching path. We reject that source-folder convention, so nest the
-            // output dir to the -package path to match the documented layout.
-            outputDirectory = layout.buildDirectory
-                .dir("generated-src/antlr/main/${generatedPackage.replace('.', '/')}").get().asFile
+            // NOTE: do NOT override outputDirectory to nest files under the package
+            // path. ANTLR emits the .java files FLAT into generated-src/antlr/main/;
+            // they declare `package org.tatrman.ttr.parser.generated` and compile
+            // correctly. Nesting via an outputDirectory override causes duplicate-
+            // class errors on clean rebuilds (regressed in 1.5; reverted).
         }
 
         dependencies {
@@ -142,9 +142,10 @@
       `packages/kotlin/ttr-parser/src/main/kotlin/org/tatrman/ttr/parser/Placeholder.kt`
       with `package org.tatrman.ttr.parser`. Run
       `./gradlew :packages:kotlin:ttr-parser:compileKotlin`. **Expected:** ANTLR
-      generates the parser into
-      `packages/kotlin/ttr-parser/build/generated-src/antlr/main/org/tatrman/ttr/parser/generated/`,
-      Kotlin compile succeeds.
+      generates the parser flat into
+      `packages/kotlin/ttr-parser/build/generated-src/antlr/main/` (the `.java`
+      files declare `package org.tatrman.ttr.parser.generated`), Kotlin compile
+      succeeds.
 
 - [x] **1.1.8 — Add `.gitignore`** entries (or extend existing): `.gradle/`,
       `build/`, `**/build/`, `**/.gradle/`. Commit.
@@ -153,13 +154,13 @@
 ```bash
 ./gradlew :packages:kotlin:ttr-parser:compileKotlin
 ./gradlew :packages:kotlin:ttr-writer:compileKotlin
-ls packages/kotlin/ttr-parser/build/generated-src/antlr/main/org/tatrman/ttr/parser/generated/
-# Expect: TTRLexer.java, TTRParser.java, TTRListener.java, TTRBaseListener.java, TTRVisitor.java, TTRBaseVisitor.java
+ls packages/kotlin/ttr-parser/build/generated-src/antlr/main/
+# Expect (flat): TTRLexer.java, TTRParser.java, TTRListener.java, TTRBaseListener.java, TTRVisitor.java, TTRBaseVisitor.java
 ```
 
 **Stage DoD:**
 - All eight tasks checked.
 - Both modules compile (even though only placeholder Kotlin source exists).
-- Generated ANTLR Java files exist at the expected path with the
-  `org.tatrman.ttr.parser.generated` package.
+- Generated ANTLR Java files exist (flat in `generated-src/antlr/main/`) and
+  declare the `org.tatrman.ttr.parser.generated` package.
 - `pnpm -r build` still works (Gradle changes haven't broken the TS build).

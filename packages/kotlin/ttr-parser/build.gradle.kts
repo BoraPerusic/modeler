@@ -26,14 +26,13 @@ val generatedPackage = "org.tatrman.ttr.parser.generated"
 tasks.named<org.gradle.api.plugins.antlr.AntlrTask>("generateGrammarSource") {
     source = fileTree(canonicalGrammar.parentFile) { include("TTR.g4") }
     arguments = arguments + listOf("-visitor", "-long-messages", "-package", generatedPackage)
-    // The ANTLR plugin emits flat unless the .g4 sits under a matching path; we
-    // reject that source-folder convention (docs/grammar-master/architecture.md),
-    // so nest the output dir to the -package path to match the documented layout.
-    outputDirectory =
-        layout.buildDirectory
-            .dir("generated-src/antlr/main/${generatedPackage.replace('.', '/')}")
-            .get()
-            .asFile
+    // NOTE: the ANTLR plugin emits the generated .java FILES flat into
+    // build/generated-src/antlr/main/ regardless of `-package`; the files still
+    // declare `package org.tatrman.ttr.parser.generated`, so they compile to the
+    // correct package. Do NOT override `outputDirectory` to nest them to the
+    // package path — on a clean rebuild ANTLR regenerates flat while the nested
+    // copy lingers, producing duplicate-class compile errors. The flat source
+    // layout is purely cosmetic and harmless.
 }
 
 dependencies {
