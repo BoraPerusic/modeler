@@ -25,7 +25,7 @@ something specific. Per the planning skill TDD requirement.
 
 **Tasks:**
 
-- [ ] **1.2.1 — Port test fixtures from ai-platform.** Copy the four `*Spec.kt`
+- [x] **1.2.1 — Port test fixtures from ai-platform.** Copy the four `*Spec.kt`
       files into
       `packages/kotlin/ttr-parser/src/test/kotlin/org/tatrman/ttr/parser/...`
       preserving subpackage structure (`loader/`, `walker/`). Replace
@@ -33,7 +33,7 @@ something specific. Per the planning skill TDD requirement.
       and `import shared.ttr.parser.*` with `import org.tatrman.ttr.parser.*`
       throughout.
 
-- [ ] **1.2.2 — Add new tests for v2.0.0 search-block correctness.** Create
+- [x] **1.2.2 — Add new tests for v2.0.0 search-block correctness.** Create
       `packages/kotlin/ttr-parser/src/test/kotlin/org/tatrman/ttr/parser/loader/SearchBlockSpec.kt`
       asserting:
       - `def column X { type: int, search { searchable: true } }` parses; the
@@ -44,7 +44,7 @@ something specific. Per the planning skill TDD requirement.
       - `def attribute Y { type: text, search { fuzzy: true } }` warns
         `ttr/fuzzy-without-searchable`.
 
-- [ ] **1.2.3 — Add a new test for the `SourceLocation` superset (D4).**
+- [x] **1.2.3 — Add a new test for the `SourceLocation` superset (D4).**
       Create
       `packages/kotlin/ttr-parser/src/test/kotlin/org/tatrman/ttr/parser/model/SourceLocationSpec.kt`
       with cases for:
@@ -56,16 +56,16 @@ something specific. Per the planning skill TDD requirement.
         (NOT `startColumn + spanLength`). This is the bug-prevention check from
         modeler's `CLAUDE.md`.
 
-- [ ] **1.2.4 — Add a new test for `PropertyValue.source`.** Create
+- [x] **1.2.4 — Add a new test for `PropertyValue.source`.** Create
       `packages/kotlin/ttr-parser/src/test/kotlin/org/tatrman/ttr/parser/model/PropertyValueSourceSpec.kt`
       asserting every `PropertyValue` variant carries a `source` field after
       parsing a fixture like `def model M { version: "1.2.3", tags: ["a", "b"] }`.
 
-- [ ] **1.2.5 — Add a new test for `IdValue.parts`.** Same file or sibling,
+- [x] **1.2.5 — Add a new test for `IdValue.parts`.** Same file or sibling,
       asserting that `mapping: db.dbo.fk_artikl_produkt` produces an
       `IdValue` with `parts == listOf("db", "dbo", "fk_artikl_produkt")`.
 
-- [ ] **1.2.6 — Add a new test for the conformance dump schema.** Create
+- [x] **1.2.6 — Add a new test for the conformance dump schema.** Create
       `packages/kotlin/ttr-parser/src/test/kotlin/org/tatrman/ttr/parser/conformance/DumpSchemaSpec.kt`
       asserting that the (to-be-implemented) `ConformanceDump.dump(result)`
       produces JSON matching the schema in `contracts.md` §5 — keys
@@ -73,7 +73,7 @@ something specific. Per the planning skill TDD requirement.
       Use Kotlinx Serialization JSON's pretty printer, then string-compare
       against an expected JSON snapshot stored alongside the test.
 
-- [ ] **1.2.7 — Run the tests; confirm they fail with compile errors only.**
+- [x] **1.2.7 — Run the tests; confirm they fail with compile errors only.**
       `./gradlew :packages:kotlin:ttr-parser:test` — expect compile errors on
       `TtrLoader`, `ColumnDef.search`, `SourceLocation.endLine`,
       `PropertyValue.X.source`, `IdValue.parts`, `ConformanceDump`. **Not**
@@ -81,7 +81,7 @@ something specific. Per the planning skill TDD requirement.
       test compiles and runs (e.g. by depending on something that already
       exists by accident), revisit — the test is testing the wrong thing.
 
-- [ ] **1.2.8 — Commit "red tests".** `git commit -m "Phase 1.2: failing
+- [x] **1.2.8 — Commit "red tests".** `git commit -m "Phase 1.2: failing
       Kotest specs for ttr-parser v2.0.0 + Kotlin shape upgrades"`.
 
 **Stage DoD:**
