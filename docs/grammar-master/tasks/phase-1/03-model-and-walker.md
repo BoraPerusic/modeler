@@ -19,35 +19,37 @@
 
 **Tasks:**
 
-- [ ] **1.3.1 — Port `Definition.kt` with v2.0.0 + D3 + D4 corrections.** Create
+- [x] **1.3.1 — Port `Definition.kt` with v2.0.0 + D3 + D4 corrections.** Create
       `packages/kotlin/ttr-parser/src/main/kotlin/org/tatrman/ttr/parser/model/Definition.kt`
       based on the ai-platform file with:
       - Package: `org.tatrman.ttr.parser.model`.
-      - **Drop top-level `searchable` from `ColumnDef`**. Drop top-level
-        `indexed` if it exists. Both move into `search: SearchHintsValue`.
+      - **Drop top-level `searchable` from `ColumnDef`** (moves into
+        `search: SearchHintsValue`). **Keep `indexed`** top-level — it is a
+        column-level grammar property, matches canonical TS, and is NOT part of
+        `SearchHintsValue` (see "Deviations recorded" below).
       - **Drop top-level `searchable` from `AttributeDef`**. Move into `search`.
       - Adopt the richer `SourceLocation` per contract §2.4
         (file, line, column, endLine, endColumn, offsetStart, offsetEnd).
       - Keep all Kotlin type names as-is (`Er2DbEntityDef`, `SearchHintsValue`,
         `LocalizedStringValue` — see AST-NAMING.md for justification).
 
-- [ ] **1.3.2 — Add `source` field to every `PropertyValue` variant** (D4).
+- [x] **1.3.2 — Add `source` field to every `PropertyValue` variant** (D4).
       Touches: `StringValue`, `TripleStringValue` (new — see 1.3.3), `NumberValue`,
       `BoolValue`, `NullValue` (becomes data class), `IdValue`, `ListValue`,
       `ObjectValue`, `FunctionCall`. The sealed interface gets
       `val source: SourceLocation`.
 
-- [ ] **1.3.3 — Add `TripleStringValue` variant to `PropertyValue`.** Today
+- [x] **1.3.3 — Add `TripleStringValue` variant to `PropertyValue`.** Today
       ai-platform's walker folds triple-strings into `StringValue` after dedent.
       Split them out per TS shape so the dump schema (§5) can distinguish them.
 
-- [ ] **1.3.4 — Add `parts: List<String>` to `PropertyValue.IdValue`.** Walker
+- [x] **1.3.4 — Add `parts: List<String>` to `PropertyValue.IdValue`.** Walker
       splits the reference on `.` when constructing it.
 
-- [ ] **1.3.5 — Add `PackageDeclaration` type.** Mirrors `ImportStatement`'s
+- [x] **1.3.5 — Add `PackageDeclaration` type.** Mirrors `ImportStatement`'s
       shape. Populated by walker from the `packageDecl` rule.
 
-- [ ] **1.3.6 — Port `TtrWalker.kt` with the new `SourceLocation` superset.**
+- [x] **1.3.6 — Port `TtrWalker.kt` with the new `SourceLocation` superset.**
       Copy from ai-platform; rewrite `toSourceLocation(ctx)` to populate all
       seven fields:
       ```kotlin
@@ -70,19 +72,19 @@
       `endColumn = stop.charPositionInLine + stopText.length` — NOT
       `startColumn + spanLength`. Test `SourceLocationSpec` (1.2.3) gates this.
 
-- [ ] **1.3.7 — Update walker to construct `PropertyValue` variants with
+- [x] **1.3.7 — Update walker to construct `PropertyValue` variants with
       `source`.** Every existing call site to `PropertyValue.StringValue(raw)`
       etc. becomes `PropertyValue.StringValue(raw, ctx.toSourceLocation(file))`.
       Update `IdValue` construction to populate `parts`.
 
-- [ ] **1.3.8 — Update walker to handle `searchBlock` correctly per v2.0.0.**
+- [x] **1.3.8 — Update walker to handle `searchBlock` correctly per v2.0.0.**
       Map `searchable: true` / `fuzzy: true` sub-properties inside `search { }`
       onto `SearchHintsValue.searchable` / `SearchHintsValue.fuzzy`. If the
       walker encounters a top-level `searchable: true` on a column or attribute
       (v1 syntax), emit a parse error — the v2 grammar should reject this at
       the syntactic level, but defend with a walker-level check too.
 
-- [ ] **1.3.9 — Run the tests; iterate until green.**
+- [x] **1.3.9 — Run the tests; iterate until green.**
       `./gradlew :packages:kotlin:ttr-parser:test`. The tests from 1.2 should
       go from compile-error → pass. If `ConformanceDumpSchemaSpec` still fails,
       that's fine — it's owned by stage 1.6.
@@ -93,6 +95,26 @@
 - Walker compiles cleanly against the generated ANTLR Java classes.
 - `./gradlew :packages:kotlin:ttr-parser:ktlintCheck` green (run after
   formatting — `ktlintFormat` fixes most issues automatically).
+
+**Deviations recorded during execution (2026-05-30):**
+- **`indexed` stays top-level on `ColumnDef`.** The contract draft said to drop
+  `searchable` *and* `indexed`, but the canonical TS `ColumnDef` keeps `indexed`
+  (it is a column-level grammar property, not part of `SearchHintsValue`).
+  Dropping it would break conformance against TS. Only `searchable` is dropped.
+  `contracts.md` §2.5 and `AST-NAMING.md` corrected accordingly.
+- **Definition source span includes `def`.** The grammar is
+  `definition : DEF objectDefinition`; the ai-platform walker used
+  `location(od)` (starts at the kind keyword, excludes `def`). The canonical TS
+  walker (`walkDefinition` on `DefinitionContext`) spans the whole `def … ` form,
+  so the Kotlin walker now reads the parent (`defSource(od)`) to match.
+- **Loader + Dedent pulled forward from stage 1.4.** To actually *exercise* the
+  walker (and turn the 1.2 specs green), `Dedent.kt` and `TtrLoader.kt`
+  (`parseString`/`parseFile`/`parseDirectory` + `ParseResult`/`ParseError`/
+  `ParseWarning`) were ported here. Stage 1.4 still owns the `DiagnosticCode`
+  enum, `ParseError.code`, and the `.modeler`/`node_modules`/`.git` directory
+  exclusions.
+- **`ConformanceDump` stub.** A throwing `ConformanceDump.dump` stub was added so
+  the test module compiles; `DumpSchemaSpec` stays red at runtime until stage 1.6.
 
 **Common pitfalls (from `CLAUDE.md`):**
 - Forgetting the `endColumn` invariant for multi-token spans. The

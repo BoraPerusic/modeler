@@ -15,7 +15,7 @@ sealed variant) must update this table in the same PR.
 | `model` | `ModelDef` | `ModelDef` | identical |
 | `table` | `TableDef` | `TableDef` | identical |
 | `view` | `ViewDef` | `ViewDef` | identical |
-| `column` | `ColumnDef` | `ColumnDef` | **v2.0.0:** TS-side drops top-level `searchable`; Kotlin must match (currently still has it — fix in P1-2). |
+| `column` | `ColumnDef` | `ColumnDef` | **v2.0.0:** drop top-level `searchable` on the Kotlin side to match TS. `indexed` STAYS top-level on both sides (it is a column-level grammar property, not part of `SearchHintsValue`). |
 | `index` | `IndexDef` | `IndexDef` | identical |
 | `constraint` | `ConstraintDef` | `ConstraintDef` | identical |
 | `fk` | `FkDef` | `FkDef` | identical |

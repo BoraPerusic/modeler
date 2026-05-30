@@ -149,7 +149,7 @@ existing ai-platform `Definition.kt` plus the v2.0.0/v2.2 corrections below):
 | `ModelDef` | `version: String?` |
 | `TableDef` | `primaryKey`, `columns`, `indices`, `constraints` |
 | `ViewDef` | `columns`, `definitionSql` |
-| `ColumnDef` | **v2.0.0 fix:** drop top-level `searchable` and `indexed` from current ai-platform shape; both live inside `search: SearchHintsValue`. Keep `type`, `optional`, `isKey`. |
+| `ColumnDef` | **v2.0.0 fix:** drop top-level `searchable` (it lives inside `search: SearchHintsValue`). Keep `type`, `optional`, `isKey`, and `indexed` — `indexed` stays a top-level column field, matching the canonical TS `ColumnDef` and the grammar's column-level `indexedProperty` (it is NOT part of `SearchHintsValue`). |
 | `IndexDef` | `indexType`, `columns` |
 | `ConstraintDef` | `constraintType`, `columns` |
 | `FkDef` | `from`, `to` |

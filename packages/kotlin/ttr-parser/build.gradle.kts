@@ -29,7 +29,11 @@ tasks.named<org.gradle.api.plugins.antlr.AntlrTask>("generateGrammarSource") {
     // The ANTLR plugin emits flat unless the .g4 sits under a matching path; we
     // reject that source-folder convention (docs/grammar-master/architecture.md),
     // so nest the output dir to the -package path to match the documented layout.
-    outputDirectory = layout.buildDirectory.dir("generated-src/antlr/main/${generatedPackage.replace('.', '/')}").get().asFile
+    outputDirectory =
+        layout.buildDirectory
+            .dir("generated-src/antlr/main/${generatedPackage.replace('.', '/')}")
+            .get()
+            .asFile
 }
 
 dependencies {
