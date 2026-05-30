@@ -509,12 +509,35 @@ function walkStringLiteralForm(ctx: StringLiteralFormContext, file: string): Str
 }
 
 function dedent(text: string): string {
-  const lines = text.split('\n');
-  const minIndent = lines
-    .filter((l) => l.trim().length > 0)
-    .map((l) => l.match(/^(\s*)/)![1].length)
-    .reduce((min, len) => Math.min(min, len), Infinity);
-  return lines.map((l) => (minIndent === Infinity ? l : l.slice(minIndent))).join('\n');
+  // Python textwrap.dedent semantics, mirroring the Kotlin
+  // Dedent.applyTextwrapDedent (contracts.md §2.9) so the two parsers agree:
+  //   1. drop the leading newline immediately after """,
+  //   2. strip the longest common space/tab prefix across non-blank lines,
+  //   3. normalise blank lines to empty.
+  const withoutLeadingNewline = text.startsWith('\n') ? text.slice(1) : text;
+  const lines = withoutLeadingNewline.split('\n');
+  let commonPrefix: string | null = null;
+  for (const line of lines) {
+    if (line.trim().length === 0) continue;
+    const leading = line.match(/^[ \t]*/)![0];
+    commonPrefix = commonPrefix === null ? leading : longestCommonPrefix(commonPrefix, leading);
+    if (commonPrefix.length === 0) break;
+  }
+  const prefix = commonPrefix ?? '';
+  if (prefix.length === 0) return withoutLeadingNewline;
+  return lines
+    .map((line) => {
+      if (line.trim().length === 0) return line.replace(/\s+$/, '');
+      return line.startsWith(prefix) ? line.slice(prefix.length) : line;
+    })
+    .join('\n');
+}
+
+function longestCommonPrefix(a: string, b: string): string {
+  let i = 0;
+  const limit = Math.min(a.length, b.length);
+  while (i < limit && a[i] === b[i]) i++;
+  return a.slice(0, i);
 }
 
 function walkId(ctx: IdContext, file: string): IdValue {

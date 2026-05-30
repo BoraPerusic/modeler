@@ -39,6 +39,7 @@ dependencies {
     antlr(libs.antlr.tool)
     api(libs.antlr.runtime)
     implementation(libs.slf4j.api)
+    implementation(libs.kotlinx.ser.json)
 
     testImplementation(libs.bundles.kotest)
     testImplementation(libs.mockk)

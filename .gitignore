@@ -13,3 +13,6 @@ packages/grammar/scripts/extract-property-map.js
 build/
 **/build/
 **/.gradle/
+
+# Conformance harness — generated TS dumps (Kotlin dumps live under build/)
+tests/conformance/out-ts/
