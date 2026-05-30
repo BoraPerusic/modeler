@@ -25,7 +25,7 @@ walker/model files deleted from ai-platform.
 | 1.1 | [Scaffolding: Gradle + Kotlin module skeleton](phase-1/01-scaffolding.md) | ☑ |
 | 1.2 | [Tests first: Kotest fixtures + harness](phase-1/02-tests-first.md) | ☑ |
 | 1.3 | [Model + walker (with v2.0.0 fixes)](phase-1/03-model-and-walker.md) | ☑ |
-| 1.4 | [Loader + dedent + error listeners](phase-1/04-loader-and-dedent.md) | ☐ |
+| 1.4 | [Loader + dedent + error listeners](phase-1/04-loader-and-dedent.md) | ☑ |
 | 1.5 | [ttr-writer module + round-trip tests](phase-1/05-ttr-writer.md) | ☐ |
 | 1.6 | [Conformance harness (TS↔Kotlin AST diff)](phase-1/06-conformance.md) | ☐ |
 | 1.7 | [Publishing: maven-publish + GH Actions + first 0.1.0](phase-1/07-publishing.md) | ☐ |

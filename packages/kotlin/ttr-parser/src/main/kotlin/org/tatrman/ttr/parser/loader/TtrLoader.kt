@@ -5,15 +5,19 @@ import org.antlr.v4.runtime.CharStreams
 import org.antlr.v4.runtime.CommonTokenStream
 import org.antlr.v4.runtime.RecognitionException
 import org.antlr.v4.runtime.Recognizer
+import org.tatrman.ttr.parser.diagnostics.DiagnosticCode
 import org.tatrman.ttr.parser.generated.TTRLexer
 import org.tatrman.ttr.parser.generated.TTRParser
 import org.tatrman.ttr.parser.model.Definition
 import org.tatrman.ttr.parser.model.ImportStatement
 import org.tatrman.ttr.parser.model.SchemaDirective
 import org.tatrman.ttr.parser.walker.TtrWalker
+import java.nio.file.FileVisitResult
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 
 /**
  * Public TTR parser entry point. Boots ANTLR, walks the parse tree, and
@@ -114,23 +118,47 @@ object TtrLoader {
         return parseString(content, fileLabel = path.toString())
     }
 
+    /**
+     * Filters to `*.ttr` and excludes `*.ttrg` (graphical artefacts). Skips
+     * `.modeler`, `node_modules`, and `.git` directory subtrees — matching the
+     * TS `parseDirectory` in `packages/parser/src/index.ts`.
+     */
     fun parseDirectory(
         rootPath: Path,
         recursive: Boolean = true,
     ): List<ParseResult> {
         if (!Files.isDirectory(rootPath)) return emptyList()
-        val depth = if (recursive) Int.MAX_VALUE else 1
-        return Files.walk(rootPath, depth).use { stream ->
-            stream
-                .filter {
-                    Files.isRegularFile(it) &&
-                        it.fileName.toString().endsWith(".ttr") &&
-                        !it.fileName.toString().endsWith(".ttrg")
-                }.sorted()
-                .map { parseFile(it) }
-                .toList()
-        }
+        val results = mutableListOf<ParseResult>()
+        Files.walkFileTree(
+            rootPath,
+            object : SimpleFileVisitor<Path>() {
+                override fun preVisitDirectory(
+                    dir: Path,
+                    attrs: BasicFileAttributes,
+                ): FileVisitResult =
+                    when {
+                        dir == rootPath -> FileVisitResult.CONTINUE
+                        dir.fileName.toString() in EXCLUDED_DIRS -> FileVisitResult.SKIP_SUBTREE
+                        !recursive -> FileVisitResult.SKIP_SUBTREE
+                        else -> FileVisitResult.CONTINUE
+                    }
+
+                override fun visitFile(
+                    file: Path,
+                    attrs: BasicFileAttributes,
+                ): FileVisitResult {
+                    val name = file.fileName.toString()
+                    if (name.endsWith(".ttr") && !name.endsWith(".ttrg")) {
+                        results += parseFile(file)
+                    }
+                    return FileVisitResult.CONTINUE
+                }
+            },
+        )
+        return results.sortedBy { it.sourceFile }
     }
+
+    private val EXCLUDED_DIRS = setOf(".modeler", "node_modules", ".git")
 
     @Suppress("unused")
     fun parseFile(path: String): ParseResult = parseFile(Paths.get(path))
@@ -162,10 +190,18 @@ data class ParseError(
     val line: Int,
     val column: Int,
     val message: String,
+    val code: DiagnosticCode = DiagnosticCode.ParseError,
 ) {
     override fun toString(): String = "$file:$line:$column: $message"
 }
 
+// NOTE (1.4): contracts.md §2.3 also gives ParseWarning a `code`, but the walker
+// emits several warnings (empty search block, unknown language code, duplicate
+// pattern, keyword whitespace, graph-block-ignored) that have no dedicated
+// DiagnosticCode — and in the canonical TS architecture some of these (e.g.
+// fuzzy-without-searchable) are validator diagnostics, not parser warnings.
+// Coding ParseWarning cleanly needs either enum additions or moving those
+// warnings to the (Phase 2) validator; deferred until that alignment.
 data class ParseWarning(
     val file: String,
     val line: Int,

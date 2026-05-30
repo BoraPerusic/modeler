@@ -2,6 +2,7 @@ package org.tatrman.ttr.parser.walker
 
 import org.antlr.v4.runtime.ParserRuleContext
 import org.antlr.v4.runtime.tree.TerminalNode
+import org.tatrman.ttr.parser.diagnostics.DiagnosticCode
 import org.tatrman.ttr.parser.generated.TTRParser
 import org.tatrman.ttr.parser.loader.ParseError
 import org.tatrman.ttr.parser.loader.ParseWarning
@@ -112,7 +113,7 @@ class TtrWalker(
 
     private fun err(
         ctx: ParserRuleContext,
-        code: String,
+        code: DiagnosticCode,
         message: String,
     ) {
         errors +=
@@ -120,7 +121,10 @@ class TtrWalker(
                 file = fileLabel,
                 line = ctx.start.line,
                 column = ctx.start.charPositionInLine + 1,
+                // keep the code id in the message text for human-readable output;
+                // the typed `code` field carries it for programmatic consumers.
                 message = "$code: $message",
+                code = code,
             )
     }
 
@@ -824,7 +828,7 @@ class TtrWalker(
             .forEach { (kind, _) ->
                 err(
                     ctx,
-                    "ttr/duplicate-search-property",
+                    DiagnosticCode.DuplicateSearchProperty,
                     "'$kind' appears more than once in one search block",
                 )
             }
